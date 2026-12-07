@@ -50,12 +50,16 @@ def _setup(project: Path, hook: str, mod: str = "MyVest", other: str = "OtherMod
 EVENTS = {"paste_router.py": "UserPromptSubmit", "scope_guard.py": "PreToolUse", "edit_check.py": "PostToolUse"}
 
 
+def _project_command(hook: str) -> str:
+    path = f"$CLAUDE_PROJECT_DIR/hooks/{hook}"
+    return f"""[ -f "{path}" ] || exit 0; P=python; python -c '' >/dev/null 2>&1 || P=py; "$P" "{path}\""""
+
+
 def _wire(project: Path, hooks: list[str], settings_name: str = "settings.json") -> None:
     """Write .claude/<settings_name> wiring `hooks` from $CLAUDE_PROJECT_DIR, as the repo's own settings do."""
     events: dict = {}
     for hook in hooks:
-        command = f"""P=python; python -c '' >/dev/null 2>&1 || P=py; "$P" "$CLAUDE_PROJECT_DIR/hooks/{hook}\""""
-        events.setdefault(EVENTS[hook], []).append({"hooks": [{"type": "command", "command": command}]})
+        events.setdefault(EVENTS[hook], []).append({"hooks": [{"type": "command", "command": _project_command(hook)}]})
     settings = project / ".claude" / settings_name
     settings.parent.mkdir(parents=True, exist_ok=True)
     settings.write_text(json.dumps({"hooks": events}, indent=2), encoding="utf-8")
@@ -66,7 +70,7 @@ def test_wire_matches_the_repo_settings():
     shipped = json.loads((HERE.parent / ".claude" / "settings.json").read_text(encoding="utf-8"))
     commands = [h["command"] for groups in shipped["hooks"].values() for g in groups for h in g["hooks"]]
     for hook in HOOKS:
-        assert f"""P=python; python -c '' >/dev/null 2>&1 || P=py; "$P" "$CLAUDE_PROJECT_DIR/hooks/{hook}\"""" in commands
+        assert _project_command(hook) in commands
 
 
 def _plugin_command(hook: str) -> str:

@@ -52,7 +52,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "P=python; python -c '' >/dev/null 2>&1 || P=py; \"$P\" \"$CLAUDE_PROJECT_DIR/hooks/paste_router.py\"",
+            "command": "[ -f \"$CLAUDE_PROJECT_DIR/hooks/paste_router.py\" ] || exit 0; P=python; python -c '' >/dev/null 2>&1 || P=py; \"$P\" \"$CLAUDE_PROJECT_DIR/hooks/paste_router.py\"",
             "timeout": 10
           }
         ]
@@ -64,7 +64,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "P=python; python -c '' >/dev/null 2>&1 || P=py; \"$P\" \"$CLAUDE_PROJECT_DIR/hooks/scope_guard.py\"",
+            "command": "[ -f \"$CLAUDE_PROJECT_DIR/hooks/scope_guard.py\" ] || exit 0; P=python; python -c '' >/dev/null 2>&1 || P=py; \"$P\" \"$CLAUDE_PROJECT_DIR/hooks/scope_guard.py\"",
             "timeout": 10
           }
         ]
@@ -76,7 +76,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "P=python; python -c '' >/dev/null 2>&1 || P=py; \"$P\" \"$CLAUDE_PROJECT_DIR/hooks/edit_check.py\"",
+            "command": "[ -f \"$CLAUDE_PROJECT_DIR/hooks/edit_check.py\" ] || exit 0; P=python; python -c '' >/dev/null 2>&1 || P=py; \"$P\" \"$CLAUDE_PROJECT_DIR/hooks/edit_check.py\"",
             "timeout": 15
           }
         ]
